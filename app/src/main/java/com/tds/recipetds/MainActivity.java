@@ -24,6 +24,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.tds.recipetds.adapters.RecipeAdapter;
 import com.tds.recipetds.models.Recipe;
+import com.tds.recipetds.utils.FavoritesManager;
 import com.tds.recipetds.utils.JsonHelper;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.gson.Gson;
@@ -43,6 +44,7 @@ public class MainActivity extends AppCompatActivity {
 
     private List<Recipe> allRecipes;
     private List<Recipe> filteredRecipes;
+    private FavoritesManager favoritesManager;
 
     private String currentSearchQuery = "";
     private String currentCategory = "Todas";
@@ -73,9 +75,11 @@ public class MainActivity extends AppCompatActivity {
         categorySpinner = findViewById(R.id.categorySpinner);
         emptyTextView = findViewById(R.id.emptyTextView);
 
+        favoritesManager = new FavoritesManager(this);
+
         // Configurar RecyclerView
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new RecipeAdapter(this::openRecipeDetail);
+        adapter = new RecipeAdapter(this::openRecipeDetail, favoritesManager);
         recyclerView.setAdapter(adapter);
 
         // Carregar receitas
@@ -130,6 +134,13 @@ public class MainActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Atualizar a lista para refletir mudanças nos favoritos
+        applyFilters();
+    }
+
     private void toggleTheme() {
         int nightMode = AppCompatDelegate.getDefaultNightMode();
         if (nightMode == AppCompatDelegate.MODE_NIGHT_YES) {
@@ -141,7 +152,6 @@ public class MainActivity extends AppCompatActivity {
 
     private void setupCategorySpinner() {
         Set<String> categorySet = new HashSet<>();
-        categorySet.add("Todas");
         for (Recipe recipe : allRecipes) {
             if (recipe.getCategoria() != null) {
                 categorySet.add(recipe.getCategoria());
@@ -150,6 +160,10 @@ public class MainActivity extends AppCompatActivity {
 
         List<String> categories = new ArrayList<>(categorySet);
         java.util.Collections.sort(categories);
+        
+        // Adicionar opções especiais no início
+        categories.add(0, "Apenas Favoritos");
+        categories.add(0, "Todas");
 
         ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(
                 this,
@@ -188,7 +202,19 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void applyFilters() {
-        List<Recipe> result = JsonHelper.filterByCategory(allRecipes, currentCategory);
+        List<Recipe> result;
+        
+        if ("Apenas Favoritos".equals(currentCategory)) {
+            result = new ArrayList<>();
+            for (Recipe r : allRecipes) {
+                if (favoritesManager.isFavorite(r.getId())) {
+                    result.add(r);
+                }
+            }
+        } else {
+            result = JsonHelper.filterByCategory(allRecipes, currentCategory);
+        }
+
         filteredRecipes = JsonHelper.filterByIngredients(result, currentSearchQuery);
         adapter.setRecipes(filteredRecipes);
         updateEmptyView();

@@ -11,47 +11,64 @@
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground">
 
-    <LinearLayout
+    <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Nome da Receita -->
-        <TextView
-            android:id="@+id/recipeName"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Nome da Receita"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:textColor="?attr/colorOnSurface"/>
+            android:orientation="vertical"
+            android:layout_toStartOf="@+id/favoriteIndicator">
 
-        <!-- Categoria -->
-        <TextView
-            android:id="@+id/recipeCategory"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Categoria"
-            android:textSize="14sp"
-            android:textColor="?attr/colorPrimary"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:paddingTop="2dp"
-            android:paddingBottom="2dp"
-            android:background="@drawable/category_background"/>
+            <!-- Nome da Receita -->
+            <TextView
+                android:id="@+id/recipeName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Nome da Receita"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="?attr/colorOnSurface"/>
 
-        <!-- Número de Ingredientes -->
-        <TextView
-            android:id="@+id/recipeIngredientCount"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="0 ingredientes"
-            android:textSize="14sp"
-            android:textColor="?attr/colorOnSurfaceVariant"/>
+            <!-- Categoria -->
+            <TextView
+                android:id="@+id/recipeCategory"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Categoria"
+                android:textSize="14sp"
+                android:textColor="?attr/colorPrimary"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:background="@drawable/category_background"/>
 
-    </LinearLayout>
+            <!-- Número de Ingredientes -->
+            <TextView
+                android:id="@+id/recipeIngredientCount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="0 ingredientes"
+                android:textSize="14sp"
+                android:textColor="?attr/colorOnSurfaceVariant"/>
+
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/favoriteIndicator"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:src="@android:drawable/btn_star_big_on"
+            android:visibility="gone"
+            app:tint="?attr/colorPrimary"/>
+
+    </RelativeLayout>
 
 </com.google.android.material.card.MaterialCardView>

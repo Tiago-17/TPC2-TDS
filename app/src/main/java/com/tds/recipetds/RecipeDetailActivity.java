@@ -1,6 +1,7 @@
 package com.tds.recipetds;
 
 import android.os.Bundle;
+import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
@@ -15,6 +16,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.tds.recipetds.models.Recipe;
+import com.tds.recipetds.utils.FavoritesManager;
 import com.google.gson.Gson;
 import java.util.List;
 import java.util.Locale;
@@ -24,6 +26,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
     private Recipe recipe;
     private String userIngredientsQuery = "";
     private int currentServings;
+    private FavoritesManager favoritesManager;
     
     private TextView recipeNameTextView;
     private TextView recipeCategoryTextView;
@@ -58,6 +61,8 @@ public class RecipeDetailActivity extends AppCompatActivity {
         recipeIngredientsTextView = findViewById(R.id.recipeDetailIngredients);
         recipePreparationTextView = findViewById(R.id.recipeDetailPreparation);
         servingsSpinner = findViewById(R.id.servingsSpinner);
+
+        favoritesManager = new FavoritesManager(this);
 
         // Receber dados da receita
         String recipeJson = getIntent().getStringExtra("recipe");
@@ -175,11 +180,34 @@ public class RecipeDetailActivity extends AppCompatActivity {
     }
 
     @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.recipe_detail_menu, menu);
+        updateFavoriteIcon(menu.findItem(R.id.action_favorite));
+        return true;
+    }
+
+    @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
             finish(); // Voltar para a tela anterior
             return true;
+        } else if (item.getItemId() == R.id.action_favorite) {
+            if (recipe != null) {
+                favoritesManager.toggleFavorite(recipe.getId());
+                updateFavoriteIcon(item);
+            }
+            return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void updateFavoriteIcon(MenuItem item) {
+        if (recipe != null && item != null) {
+            if (favoritesManager.isFavorite(recipe.getId())) {
+                item.setIcon(android.R.drawable.btn_star_big_on);
+            } else {
+                item.setIcon(android.R.drawable.btn_star_big_off);
+            }
+        }
     }
 }
