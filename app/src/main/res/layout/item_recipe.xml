@@ -23,39 +23,39 @@
             android:layout_toStartOf="@+id/favoriteIndicator">
 
             <!-- Nome da Receita -->
-            <TextView
+            <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/recipeName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Nome da Receita"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                android:textColor="?attr/colorOnSurface"/>
+                android:textColor="?attr/colorOnSurface"
+                android:text="Nome da Receita"/>
 
             <!-- Categoria -->
-            <TextView
+            <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/recipeCategory"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="Categoria"
-                android:textSize="14sp"
-                android:textColor="?attr/colorPrimary"
                 android:paddingStart="8dp"
                 android:paddingEnd="8dp"
                 android:paddingTop="2dp"
                 android:paddingBottom="2dp"
+                android:textSize="12sp"
+                android:textColor="@color/category_text"
                 android:background="@drawable/category_background"/>
 
             <!-- Número de Ingredientes -->
-            <TextView
+            <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/recipeIngredientCount"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="0 ingredientes"
                 android:textSize="14sp"
-                android:textColor="?attr/colorOnSurfaceVariant"/>
+                android:textColor="?android:attr/textColorSecondary"
+                android:text="0 ingredientes"/>
 
         </LinearLayout>
 
@@ -67,7 +67,7 @@
             android:layout_centerVertical="true"
             android:src="@android:drawable/btn_star_big_on"
             android:visibility="gone"
-            app:tint="?attr/colorPrimary"/>
+            app:tint="@color/purple_500"/>
 
     </RelativeLayout>
 

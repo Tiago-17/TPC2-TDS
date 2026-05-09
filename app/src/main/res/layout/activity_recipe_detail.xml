@@ -76,7 +76,7 @@
                         android:layout_height="1dp"
                         android:layout_marginTop="16dp"
                         android:layout_marginBottom="16dp"
-                        android:background="?attr/colorOutline"/>
+                        android:background="@color/divider"/>
 
                     <!-- Título: Ingredientes -->
                     <LinearLayout
@@ -117,7 +117,7 @@
                         android:text="• Ingrediente 1\n• Ingrediente 2"
                         android:textSize="16sp"
                         android:lineSpacingExtra="4dp"
-                        android:textColor="?attr/colorOnSurfaceVariant"/>
+                        android:textColor="?android:attr/textColorSecondary"/>
 
                     <!-- Divider -->
                     <View
@@ -125,7 +125,7 @@
                         android:layout_height="1dp"
                         android:layout_marginTop="16dp"
                         android:layout_marginBottom="16dp"
-                        android:background="?attr/colorOutline"/>
+                        android:background="@color/divider"/>
 
                     <!-- Título: Modo de Preparo -->
                     <TextView
@@ -145,7 +145,7 @@
                         android:text="Instruções de preparo..."
                         android:textSize="16sp"
                         android:lineSpacingExtra="4dp"
-                        android:textColor="?attr/colorOnSurfaceVariant"/>
+                        android:textColor="?android:attr/textColorSecondary"/>
 
                 </LinearLayout>
 

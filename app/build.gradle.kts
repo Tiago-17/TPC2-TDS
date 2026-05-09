@@ -4,16 +4,14 @@ plugins {
 
 android {
     namespace = "com.tds.recipetds"
-    compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
-    }
+    // CompileSdk deve ser o mais recente para suportar bibliotecas modernas
+    compileSdk = 34
 
     defaultConfig {
         applicationId = "com.tds.recipetds"
         minSdk = 24
-        targetSdk = 36
+        // TargetSdk define o comportamento para Android 11
+        targetSdk = 30
         versionCode = 1
         versionName = "1.0"
 
@@ -36,27 +34,17 @@ android {
 }
 
 dependencies {
-    implementation(libs.appcompat)
-    implementation(libs.material)
-    implementation(libs.activity)
-    implementation(libs.constraintlayout)
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.ext.junit)
-    androidTestImplementation(libs.espresso.core)
-
-    implementation("androidx.core:core-ktx:1.12.0")
+    // Versões estáveis e modernas
     implementation("androidx.appcompat:appcompat:1.6.1")
-    implementation("com.google.android.material:material:1.11.0")
+    implementation("com.google.android.material:material:1.10.0")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
+    implementation("androidx.core:core-ktx:1.12.0")
+    
+    // SplashScreen (exige compileSdk 31+)
     implementation("androidx.core:core-splashscreen:1.0.1")
 
-    // Para RecyclerView
     implementation("androidx.recyclerview:recyclerview:1.3.2")
-
-    // Para ViewModel (ajuda na rotação)
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0")
-
-    // Para JSON parsing
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.2")
     implementation("com.google.code.gson:gson:2.10.1")
 
     testImplementation("junit:junit:4.13.2")
