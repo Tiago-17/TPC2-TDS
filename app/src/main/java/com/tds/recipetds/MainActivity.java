@@ -4,12 +4,22 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import android.widget.TextView;
+import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
+import androidx.appcompat.widget.Toolbar;
+import androidx.core.graphics.Insets;
+import androidx.core.splashscreen.SplashScreen;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.tds.recipetds.adapters.RecipeAdapter;
@@ -29,6 +39,7 @@ public class MainActivity extends AppCompatActivity {
     private TextInputEditText searchBar;
     private Spinner categorySpinner;
     private TextView emptyTextView;
+    private Toolbar toolbar;
 
     private List<Recipe> allRecipes;
     private List<Recipe> filteredRecipes;
@@ -38,8 +49,23 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Ponto 7: Splash Screen
+        SplashScreen.installSplashScreen(this);
+        EdgeToEdge.enable(this);
+        
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        // Ajustar padding para não ficar por baixo da status bar
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, 0, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+
+        // Ponto 6: Toolbar para o menu de tema
+        toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
 
         // Inicializar views
         recyclerView = findViewById(R.id.recyclerView);
@@ -52,41 +78,68 @@ public class MainActivity extends AppCompatActivity {
         adapter = new RecipeAdapter(this::openRecipeDetail);
         recyclerView.setAdapter(adapter);
 
-        // Carregar receitas do JSON
-        loadRecipes();
-
+        // Carregar receitas
+        allRecipes = JsonHelper.loadRecipes(this);
+        
         // Configurar Spinner de categorias
         setupCategorySpinner();
 
         // Configurar barra de pesquisa
         setupSearchBar();
 
-        // Restaurar estado se houver rotação
+        // Ponto 5: Restaurar estado se houver rotação
         if (savedInstanceState != null) {
             currentSearchQuery = savedInstanceState.getString("searchQuery", "");
             currentCategory = savedInstanceState.getString("category", "Todas");
             searchBar.setText(currentSearchQuery);
-
-            // O spinner será restaurado automaticamente
+            
+            // Restaurar seleção do Spinner após o setup
+            categorySpinner.post(() -> {
+                ArrayAdapter<String> spinnerAdapter = (ArrayAdapter<String>) categorySpinner.getAdapter();
+                if (spinnerAdapter != null) {
+                    int pos = spinnerAdapter.getPosition(currentCategory);
+                    if (pos >= 0) {
+                        categorySpinner.setSelection(pos);
+                    }
+                }
+            });
         }
+        
+        applyFilters();
     }
 
     @Override
-    protected void onSaveInstanceState(Bundle outState) {
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putString("searchQuery", currentSearchQuery);
         outState.putString("category", currentCategory);
     }
 
-    private void loadRecipes() {
-        allRecipes = JsonHelper.loadRecipes(this);
-        filteredRecipes = new ArrayList<>(allRecipes);
-        adapter.setRecipes(filteredRecipes);
-        updateEmptyView();
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.main_menu, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.action_toggle_theme) {
+            toggleTheme();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    private void toggleTheme() {
+        int nightMode = AppCompatDelegate.getDefaultNightMode();
+        if (nightMode == AppCompatDelegate.MODE_NIGHT_YES) {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+        } else {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+        }
     }
 
     private void setupCategorySpinner() {
-        // Extrair categorias únicas das receitas
         Set<String> categorySet = new HashSet<>();
         categorySet.add("Todas");
         for (Recipe recipe : allRecipes) {
@@ -96,8 +149,8 @@ public class MainActivity extends AppCompatActivity {
         }
 
         List<String> categories = new ArrayList<>(categorySet);
+        java.util.Collections.sort(categories);
 
-        // Configurar adapter do Spinner
         ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(
                 this,
                 android.R.layout.simple_spinner_item,
@@ -106,7 +159,6 @@ public class MainActivity extends AppCompatActivity {
         spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         categorySpinner.setAdapter(spinnerAdapter);
 
-        // Listener para mudanças de categoria
         categorySpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
@@ -115,18 +167,14 @@ public class MainActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-                // Não fazer nada
-            }
+            public void onNothingSelected(AdapterView<?> parent) {}
         });
     }
 
     private void setupSearchBar() {
         searchBar.addTextChangedListener(new TextWatcher() {
             @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-                // Não usado
-            }
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -135,26 +183,19 @@ public class MainActivity extends AppCompatActivity {
             }
 
             @Override
-            public void afterTextChanged(Editable s) {
-                // Não usado
-            }
+            public void afterTextChanged(Editable s) {}
         });
     }
 
     private void applyFilters() {
-        // Aplicar filtro de categoria
-        filteredRecipes = JsonHelper.filterByCategory(allRecipes, currentCategory);
-
-        // Aplicar filtro de busca
-        filteredRecipes = JsonHelper.filterByIngredients(filteredRecipes, currentSearchQuery);
-
-        // Atualizar RecyclerView
+        List<Recipe> result = JsonHelper.filterByCategory(allRecipes, currentCategory);
+        filteredRecipes = JsonHelper.filterByIngredients(result, currentSearchQuery);
         adapter.setRecipes(filteredRecipes);
         updateEmptyView();
     }
 
     private void updateEmptyView() {
-        if (filteredRecipes.isEmpty()) {
+        if (filteredRecipes == null || filteredRecipes.isEmpty()) {
             recyclerView.setVisibility(View.GONE);
             emptyTextView.setVisibility(View.VISIBLE);
         } else {
@@ -168,6 +209,7 @@ public class MainActivity extends AppCompatActivity {
         Gson gson = new Gson();
         String recipeJson = gson.toJson(recipe);
         intent.putExtra("recipe", recipeJson);
+        intent.putExtra("userIngredients", currentSearchQuery);
         startActivity(intent);
     }
 }
