@@ -109,15 +109,12 @@
                     </LinearLayout>
 
                     <!-- Lista de Ingredientes -->
-                    <TextView
-                        android:id="@+id/recipeDetailIngredients"
+                    <LinearLayout
+                        android:id="@+id/ingredientsContainer"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="• Ingrediente 1\n• Ingrediente 2"
-                        android:textSize="16sp"
-                        android:lineSpacingExtra="4dp"
-                        android:textColor="?android:attr/textColorSecondary"/>
+                        android:orientation="vertical"/>
 
                     <!-- Divider -->
                     <View

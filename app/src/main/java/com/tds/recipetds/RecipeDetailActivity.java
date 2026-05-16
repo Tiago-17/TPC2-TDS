@@ -6,11 +6,14 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -29,9 +32,10 @@ public class RecipeDetailActivity extends AppCompatActivity {
     
     private TextView recipeNameTextView;
     private TextView recipeCategoryTextView;
-    private TextView recipeIngredientsTextView;
+    private LinearLayout ingredientsContainer;
     private TextView recipePreparationTextView;
     private Spinner servingsSpinner;
+    private java.util.HashSet<Integer> checkedIngredients = new java.util.HashSet<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,7 +60,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
         // Inicializar views
         recipeNameTextView = findViewById(R.id.recipeDetailName);
         recipeCategoryTextView = findViewById(R.id.recipeDetailCategory);
-        recipeIngredientsTextView = findViewById(R.id.recipeDetailIngredients);
+        ingredientsContainer = findViewById(R.id.ingredientsContainer);
         recipePreparationTextView = findViewById(R.id.recipeDetailPreparation);
         servingsSpinner = findViewById(R.id.servingsSpinner);
 
@@ -77,7 +81,10 @@ public class RecipeDetailActivity extends AppCompatActivity {
 
         if (savedInstanceState != null) {
             currentServings = savedInstanceState.getInt("currentServings");
-            // Restaurar a seleção do spinner se necessário
+            java.io.Serializable savedChecked = savedInstanceState.getSerializable("checkedIngredients");
+            if (savedChecked instanceof java.util.HashSet) {
+                checkedIngredients = (java.util.HashSet<Integer>) savedChecked;
+            }
             displayRecipeDetails();
         }
     }
@@ -86,6 +93,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt("currentServings", currentServings);
+        outState.putSerializable("checkedIngredients", checkedIngredients);
     }
 
     private void setupServingsSpinner() {
@@ -121,7 +129,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
         recipeCategoryTextView.setText(recipe.getCategoria());
 
         // Exibir ingredientes com escala de doses e indicação de falta
-        StringBuilder ingredientsText = new StringBuilder();
+        ingredientsContainer.removeAllViews();
         List<Recipe.Ingredient> ingredientsList = recipe.getIngredientes();
         
         if (ingredientsList != null) {
@@ -129,7 +137,14 @@ public class RecipeDetailActivity extends AppCompatActivity {
             String[] userQueryWords = userIngredientsQuery.toLowerCase().split("[,\\s]+");
 
             for (int i = 0; i < ingredientsList.size(); i++) {
+                final int index = i;
                 Recipe.Ingredient ing = ingredientsList.get(i);
+                
+                View ingredientView = getLayoutInflater().inflate(R.layout.item_ingredient, ingredientsContainer, false);
+                View ingredientRow = ingredientView.findViewById(R.id.ingredientRow);
+                ImageView statusIcon = ingredientView.findViewById(R.id.ingredientStatusIcon);
+                TextView ingredientText = ingredientView.findViewById(R.id.ingredientText);
+
                 double scaledAmount = ing.getQuantidade() * ratio;
                 
                 // Formatação da quantidade escalada
@@ -137,29 +152,32 @@ public class RecipeDetailActivity extends AppCompatActivity {
                         String.format(Locale.getDefault(), "%d", (long) scaledAmount) : 
                         String.format(Locale.getDefault(), "%.1f", scaledAmount);
 
-                // Verificar se o utilizador tem o ingrediente
-                boolean hasIngredient = false;
-                if (!userIngredientsQuery.isEmpty()) {
+                // Estado inicial baseado na pesquisa (apenas se ainda não estiver preenchido por restauro de estado)
+                if (checkedIngredients.isEmpty() && !userIngredientsQuery.isEmpty()) {
                     for (String word : userQueryWords) {
                         if (!word.isEmpty() && ing.getItem().toLowerCase().contains(word)) {
-                            hasIngredient = true;
+                            checkedIngredients.add(index);
                             break;
                         }
                     }
                 }
 
-                String prefix = hasIngredient ? "✅ " : "❌ ";
-                ingredientsText.append(prefix)
-                        .append(qtdStr).append(" ")
-                        .append(ing.getUnidade()).append(" de ")
-                        .append(ing.getItem());
+                updateIngredientUI(statusIcon, ingredientText, index, qtdStr, ing);
 
-                if (i < ingredientsList.size() - 1) {
-                    ingredientsText.append("\n");
-                }
+                View.OnClickListener toggleListener = v -> {
+                    if (checkedIngredients.contains(index)) {
+                        checkedIngredients.remove(index);
+                    } else {
+                        checkedIngredients.add(index);
+                    }
+                    updateIngredientUI(statusIcon, ingredientText, index, qtdStr, ing);
+                };
+
+                ingredientRow.setOnClickListener(toggleListener);
+
+                ingredientsContainer.addView(ingredientView);
             }
         }
-        recipeIngredientsTextView.setText(ingredientsText.toString());
 
         // Exibir modo de preparo
         if (recipe.getPreparo() != null && !recipe.getPreparo().isEmpty()) {
@@ -175,6 +193,24 @@ public class RecipeDetailActivity extends AppCompatActivity {
         } else {
             recipePreparationTextView.setText("Modo de preparo não disponível.");
         }
+    }
+
+    private void updateIngredientUI(ImageView statusIcon, TextView text, int index, String qtdStr, Recipe.Ingredient ing) {
+        boolean isChecked = checkedIngredients.contains(index);
+        
+        if (isChecked) {
+            statusIcon.setImageResource(R.drawable.ic_check);
+            statusIcon.setColorFilter(ContextCompat.getColor(this, android.R.color.holo_green_dark));
+            text.setPaintFlags(text.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
+            text.setAlpha(0.5f);
+        } else {
+            statusIcon.setImageResource(android.R.drawable.ic_menu_close_clear_cancel);
+            statusIcon.setColorFilter(ContextCompat.getColor(this, android.R.color.holo_red_dark));
+            text.setPaintFlags(text.getPaintFlags() & (~android.graphics.Paint.STRIKE_THRU_TEXT_FLAG));
+            text.setAlpha(1.0f);
+        }
+
+        text.setText(qtdStr + " " + ing.getUnidade() + " de " + ing.getItem());
     }
 
     @Override
