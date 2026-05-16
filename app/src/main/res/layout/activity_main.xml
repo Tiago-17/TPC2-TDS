@@ -52,7 +52,7 @@
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="8dp"
             android:padding="12dp"
-            android:background="@android:drawable/btn_dropdown"/>
+            android:background="@drawable/spinner_background"/>
 
         <!-- Lista de Receitas (RecyclerView) -->
         <androidx.recyclerview.widget.RecyclerView

@@ -15,5 +15,6 @@
         <item name="colorSurface">#1E1E1E</item>
         <item name="colorOnSurface">#E1E1E1</item>
         <item name="android:textColorSecondary">#B0B0B0</item>
+        <item name="divider">@color/divider_night</item>
     </style>
 </resources>
