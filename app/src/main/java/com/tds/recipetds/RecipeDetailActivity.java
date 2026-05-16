@@ -204,7 +204,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
             text.setPaintFlags(text.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
             text.setAlpha(0.5f);
         } else {
-            statusIcon.setImageResource(android.R.drawable.ic_menu_close_clear_cancel);
+            statusIcon.setImageResource(R.drawable.ic_cross);
             statusIcon.setColorFilter(ContextCompat.getColor(this, android.R.color.holo_red_dark));
             text.setPaintFlags(text.getPaintFlags() & (~android.graphics.Paint.STRIKE_THRU_TEXT_FLAG));
             text.setAlpha(1.0f);

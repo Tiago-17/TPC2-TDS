@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">RecipeTDS</string>
+    <string name="action_toggle_theme">Alternar Tema</string>
 </resources>

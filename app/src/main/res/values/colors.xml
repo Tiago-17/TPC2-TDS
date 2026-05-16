@@ -13,4 +13,7 @@
     <!-- Category Chip Colors -->
     <color name="category_background">#E3F2FD</color>
     <color name="category_text">#1976D2</color>
+
+    <!-- Launcher background -->
+    <color name="ic_launcher_background">#000000</color>
 </resources>
